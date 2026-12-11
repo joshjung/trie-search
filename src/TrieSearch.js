@@ -344,11 +344,7 @@ TrieSearch.prototype = {
     }
   },
   _getCacheKey: function(phrase, limit){
-    var cacheKey = phrase
-    if(limit) {
-      cacheKey = phrase + "_" + limit
-    }
-    return cacheKey
+    return (limit || '') + ':' + phrase
   },
   _get: function (searchPhrase, limit) {
     var self = this;
