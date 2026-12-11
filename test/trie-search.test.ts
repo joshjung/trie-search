@@ -1031,6 +1031,20 @@ describe('TrieSearch', function() {
       expect(getWithLimitResp.length).toEqual(4);
     });
 
+    it('keeps literal search phrases separate from cached limits', function() {
+      const trie = new TrieSearch<{ key: string }>('key', {splitOnRegEx: false, splitOnGetRegEx: false});
+      const prefix = { key: 'a' };
+      const literal = { key: 'a_1' };
+      trie.addAll([prefix, literal]);
+
+      expect(trie.get('a', null, 1)).toEqual([prefix]);
+      expect(trie.get('a_1')).toEqual([literal]);
+
+      trie.clearCache();
+      expect(trie.get('a_1')).toEqual([literal]);
+      expect(trie.get('a', null, 1)).toEqual([prefix]);
+    });
+
     it('Failure case with limits should work properly', function() {
       let getWithLimit = ts.get("b", null, 4)
       expect(getWithLimit.length).toEqual(0)
