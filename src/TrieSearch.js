@@ -110,11 +110,12 @@ TrieSearch.prototype = {
       // Given a string like "Björne" this will return ["Björne", "Bjorne"] when using the default
       // expand regex so that the vowel 'o' still returns the result when searching.
       var expandedValues = this.expandString(val);
+      var seenNodes = expandedValues.length > 1 ? new Set() : undefined;
 
       for (var v = 0; v < expandedValues.length; v++) {
         var expandedValue = expandedValues[v];
 
-        this.map(expandedValue, item, customKeys);
+        this.map(expandedValue, item, customKeys, seenNodes);
       }
     }
   },
@@ -249,7 +250,7 @@ TrieSearch.prototype = {
       this.add(o);
     }
   },
-  map: function (key, item, customKeys) {
+  map: function (key, item, customKeys, seenNodes) {
     // When we splitOnRegEx, which by default is whitespace,we do a recursive insertions *after* splitting
     if (this.options.splitOnRegEx && this.options.splitOnRegEx.test(key))
     {
@@ -264,7 +265,7 @@ TrieSearch.prototype = {
       if (!selfIsOnlyMatch) {
         for (var i = 0, l = phrases.length; i < l; i++) {
           if (!IS_WHITESPACE.test(phrases[i])) {
-            this.map(phrases[i], item, customKeys);
+            this.map(phrases[i], item, customKeys, seenNodes);
           }
         }
 
@@ -302,6 +303,10 @@ TrieSearch.prototype = {
     function insert(keyArr, value, node) {
       if (keyArr.length == 0)
       {
+        if (seenNodes) {
+          if (seenNodes.has(node)) return;
+          seenNodes.add(node);
+        }
         node['value'] = node['value'] || [];
         node['value'].push(value);
         return;
