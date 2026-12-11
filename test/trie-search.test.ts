@@ -836,6 +836,23 @@ describe('TrieSearch', function() {
   });
 
   describe('TrieSearch::get(...) with internationalization turned on (default) should work', function() {
+    it('stores a phrase once per node when expansion shares words', function() {
+      const ts = new TrieSearch<{ key: string }>('key');
+      const first = { key: 'valué with space' };
+      const second = { key: 'poème with space' };
+
+      const valuesAt = (phrase: string) =>
+        Array.from(phrase).reduce((node, letter) => node[letter], ts.root).value;
+
+      ts.add(first);
+      for (const phrase of ['valué', 'value', 'with', 'space']) {
+        expect(valuesAt(phrase)).toEqual([first]);
+      }
+
+      ts.add(second);
+      expect(valuesAt('with')).toEqual([first, second]);
+    });
+
     let as = 'åäàáâã'.split('');
     let es = 'èéêë'.split('');
     let is = 'ìíîï'.split('');
