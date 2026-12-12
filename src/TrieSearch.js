@@ -80,6 +80,7 @@ var TrieSearch = function (keyFields, options) {
  * @param keys Example ['field1', 'field2', 'field3']
  */
 function deepLookup(obj, keys) {
+  if (obj === undefined || obj === null) return undefined;
   return keys.length === 1 ? obj[keys[0]] : deepLookup(obj[keys[0]], keys.slice(1, keys.length));
 }
 
