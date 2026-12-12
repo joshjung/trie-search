@@ -2,6 +2,21 @@ import {describe, it, expect} from '@jest/globals';
 import TrieSearch from '../index.js';
 
 describe('TrieSearch', function() {
+  it('continues indexing other keys when a deep field is missing', () => {
+    const trie = new TrieSearch(['name', ['details', 'address', 'city']], { idFieldOrFunction: 'name' });
+    const records = [
+      { name: 'Alice' },
+      { name: 'Bob', details: { address: null } },
+      { name: 'Carol', details: { address: { city: 'Glasgow' } } },
+    ];
+
+    trie.addAll(records);
+
+    expect(trie.search('Alice')).toEqual([records[0]]);
+    expect(trie.search('Bob')).toEqual([records[1]]);
+    expect(trie.search('Glasgow')).toEqual([records[2]]);
+  });
+
   describe('new TrieSearch(keyFields) should work', function() {
     it('should set keyfields (1)', function() {
       const ts : TrieSearch<any> = new TrieSearch<any>(['key']);
